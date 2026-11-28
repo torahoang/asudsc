@@ -10,16 +10,19 @@ import type { NavItem, SocialLink } from '@/types/content';
 const contactEmail = 'developerstudentclubasu@gmail.com';
 
 export const site = {
-  name: 'Google Developer Group @ Arizona State University',
+  /** Home page title, og:site_name and the JSON-LD name (decided with Hoang, 2026-11-27). */
+  name: 'Google Developer Group on Campus @ ASU',
   shortName: 'GDG @ ASU',
-  /** Old brand, kept as the JSON-LD alternateName for search continuity. */
+  /** Old brand (the Webflow title), kept as the JSON-LD alternateName and in the description for search. */
   alternateName: 'Google Developer Student Clubs - Arizona State University',
   footerName: 'Google Developer Group on Campus @ ASU',
+  /** Canonical origin: www, as on Webflow. Vercel redirects the bare domain to it. */
   url: 'https://www.asudsc.com',
   description:
-    'We are a community of software engineers looking to learn beyond the classroom. We help you identify your niche and passion in the broad field of Software Engineering, and help you learn those technologies to prepare you for the industry ahead.',
+    'Google Developer Group on Campus @ ASU, formerly Google Developer Student Clubs - Arizona State University, is a community of software engineers looking to learn beyond the classroom. We help you identify your niche and passion in the broad field of Software Engineering, and help you learn those technologies to prepare you for the industry ahead.',
   logo: { src: '/images/dsclogo.svg', alt: 'ASU DSC Logo' },
-  ogImage: { src: '/images/og-thumbnail.jpg', width: 1200, height: 630 },
+  /** Google Analytics 4, the same property Webflow used, so history continues. Loaded on the production deployment only. */
+  gaId: 'G-9ZFTK1JP53',
   contactEmail,
   discordUrl: 'https://discord.com/invite/E8rZATvPD8',
   sunDevilCentralUrl: 'https://sundevilcentral.eoss.asu.edu/GDSC/club_signup',

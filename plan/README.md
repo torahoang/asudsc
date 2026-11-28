@@ -7,7 +7,7 @@
 > **Rule #1:** The home page you built stays as it is. Home changes are limited to wiring
 > (anchors, links, data source) and the small refinements listed in [01-home.md](01-home.md).
 
-Snapshot taken **2026-11-27** from branch `hoang` @ `5dbc068`. Status table updated after Phase 2 (2026-11-27).
+Snapshot taken **2026-11-27** from branch `hoang` @ `5dbc068`. Status table updated during Phase 3 (2026-11-27).
 
 ---
 
@@ -55,8 +55,10 @@ Each workstream file has the same parts:
 | `/alumni` | 8 alumni with role history | Built, initials fallback for missing photos | ✅ |
 | `/officer-recruiting-roles` | Static roles page + apply form redirect | Built from `content/recruiting.ts` (closed for now), `/officer-hiring` redirect | ✅ |
 | 404 page | Custom | `app/not-found.tsx` | ✅ |
-| SEO / OG / JSON-LD / GA4 | Yes | Site + page metadata, Organization and Event JSON-LD. No sitemap, robots or GA4 yet | 🟡 Phase 3 ([07 §2](07-launch.md#2-seo-and-analytics-parity)) |
+| SEO / OG / JSON-LD / GA4 | Yes | New brand title, per-page OG, Organization + Event JSON-LD, sitemap, robots, GA4 (production only), Webflow's security headers | ✅ ([07 §2](07-launch.md#2-seo-and-analytics-parity)) |
+| Redirects | 18 rules (301) in site settings | All 18 ported (`next.config.ts` + `content/redirects.ts`), checked against live | ✅ ([07 §3](07-launch.md#3-redirects)) |
 | Self-hosted assets | Webflow CDN | All 48 posters, 94 gallery photos, hero video, team + alumni photos in `public/` (Phase 1) | ✅ (originals kept, no resize, [07 §1](07-launch.md#1-pull-everything-off-webflow)) |
+| Hosting + domain | Webflow, `www.asudsc.com` | Vercel project, preview QA, then Hoang switches DNS | 🟡 Hoang's steps in [07 §4](07-launch.md#4-deploy-and-cutover) |
 
 ---
 
@@ -121,7 +123,7 @@ scripts/                     ← one-off migration scripts (scrape Webflow event
 - [x] **Phase 0: Foundation** ([00](00-foundation.md)): restructure, shared layout, `content/` + `types/`, metadata, dependency cleanup
 - [x] **Phase 1: Data migration** ([00 §4](00-foundation.md#4-data-layer-content) + [07 §1](07-launch.md#1-pull-everything-off-webflow)): scrape 48 events + download every Webflow asset
 - [x] **Phase 2: Pages** ([01](01-home.md) to [06](06-other-pages.md), plus [08](08-loading-overlay.md)): can run in parallel, one PR per file. *(2026-11-27: every page and feature is built, lint + build pass, all routes checked at 1440 and 375. Hoang's answers are applied: coverflow unpinned, Info Session Fall 2026 re-dated. Three items stay open outside Phase 2: Jaineel/Gargi LinkedIn (04, waiting on Hoang), departed officers on /alumni (05, deferred) and the retired-photo cleanup that depends on it (01). See [HANDOFF.md](HANDOFF.md).)*
-- [ ] **Phase 3: Launch** ([07](07-launch.md)): SEO, redirects, analytics, Vercel, DNS, Webflow shutdown
+- [ ] **Phase 3: Launch** ([07](07-launch.md)): SEO, redirects, analytics, Vercel, DNS, Webflow shutdown. *(2026-11-27: the code side is done: SEO/analytics (07 §2), all 18 redirects (07 §3), local production QA with fixes (07 §4.3). Left for Hoang: create the Vercel project (07 §4.1), check the preview, merge to `main`, then switch DNS with the runbook (07 §4.4). **Tick this box only once `www.asudsc.com` is served by Vercel.**)*
 
 ## Decisions
 
@@ -140,3 +142,9 @@ All decisions are made (2026-11-27). Nothing is open.
 4. **Domain and hosting.** Deploy on **Vercel**. Hoang controls the `asudsc.com` DNS, which **stays
    pointed at Webflow** until the transition is done and the Vercel deployment passes QA. Then Hoang
    points the domain at Vercel ([07 §4](07-launch.md#4-deploy-and-cutover)).
+5. **Brand (2026-11-27).** The site name is **"Google Developer Group on Campus @ ASU"** (home title, og:site_name,
+   JSON-LD). The old "Google Developer Student Clubs - Arizona State University" stays as the JSON-LD
+   `alternateName` and in the description, for search ([07 §2](07-launch.md#2-seo-and-analytics-parity)).
+6. **Redirect codes (2026-11-27).** Pages that moved for good are permanent (308). Short links to outside sites,
+   including `/officer` and `/officer-hiring`, are temporary (307), so a changed link reaches everyone
+   ([07 §3](07-launch.md#3-redirects)).

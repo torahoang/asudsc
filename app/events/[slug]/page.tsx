@@ -10,6 +10,7 @@ import EventPoster from '@/components/events/detail/EventPoster';
 import InstagramEmbed from '@/components/events/detail/InstagramEmbed';
 import YouTubeEmbed from '@/components/events/detail/YouTubeEmbed';
 import ImageHolder from '@/components/ui/ImageHolder';
+import { site } from '@/content/site';
 import { formatLong } from '@/lib/dates';
 import { eventPath } from '@/lib/eventLinks';
 import { getAllEvents, getEventBySlug, isUpcoming } from '@/lib/events';
@@ -40,7 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: `ASU DSC Event: ${event.name}` },
     description,
     alternates: { canonical: eventPath(event) },
+    // This replaces the layout's openGraph as a whole, so siteName is repeated here.
     openGraph: {
+      siteName: site.name,
       title: event.name,
       description,
       url: eventPath(event),

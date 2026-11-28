@@ -20,7 +20,7 @@ read-only facts, and put decisions in the workstream files.
 | 404 | any unknown | static | `app/not-found.tsx` | [06](../06-other-pages.md) |
 | Password | `/401` | Webflow system | skip | none |
 | Members Template | (unused) | CMS template | skip | none |
-| *(redirect)* | `/officer-hiring` → `https://forms.gle/WwdZLZ11ssMs8GTx7` | 301 | `next.config.ts` redirect | [07](../07-launch.md) |
+| *(redirects)* | 18 rules in Site settings → Publishing → 301 redirects (read 2026-11-27): `/members` → `/core-team`, `/officer` and `/officer-hiring` → `https://forms.gle/WwdZLZ11ssMs8GTx7`, and 15 short links (`/discord`, `/apply`, `/resume`, …) to forms, Notion, GitHub, Instagram, Zapp | 301 | `next.config.ts` + `content/redirects.ts`, full list in 07 §3 | [07](../07-launch.md#3-redirects) |
 
 `/sitemap.xml` currently returns 404 on live. No blog, contact or projects pages exist.
 
@@ -241,6 +241,10 @@ All on `https://cdn.prod.website-files.com/61ef5947f465385ddf91bef0/…` unless 
 - **JSON-LD (home):** `Organization`. name "Google Developer Group @ Arizona State University", alternateName "Google Developer Student Clubs - Arizona State University", logo, description, `sameAs` [Discord invite, SunDevilCentral], `memberOf` CollegeOrUniversity "Arizona State University", `member` [...] (stale)
 - **Event template:** title `ASU DSC Event: {name}`, description `{short-description}`, og:image `{image}`
 - **Analytics:** Google Analytics 4, `G-9ZFTK1JP53` (gtag in head)
+- **Response headers (live):** `Strict-Transport-Security: max-age=31536000`, `X-Frame-Options: SAMEORIGIN`,
+  `Content-Security-Policy: frame-ancestors 'self'`, `X-Content-Type-Options: nosniff` (Webflow "secure frame headers" on, HSTS for subdomains off)
+- **Search Console:** verified through a DNS TXT record (`google-site-verification=…` on `@`), not a meta tag
+- **DNS (Namecheap BasicDNS):** `A @ 198.202.211.1`, `CNAME www cdn.webflow.com`, both TTL 5 min; Webflow's default domain is `www`
 - **Links used site-wide:** Discord `https://discord.com/invite/E8rZATvPD8` · SunDevilCentral `https://sundevilcentral.eoss.asu.edu/GDSC/club_signup` · Instagram `https://www.instagram.com/asu.dsc/` · X `https://x.com/asudsc` · Facebook `https://www.facebook.com/asudsc` · LinkedIn `https://linkedin.com/company/asudsc/` · YouTube `https://www.youtube.com/@asudsc`
 
 ---

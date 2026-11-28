@@ -16,7 +16,6 @@ export default function GetInvolvedImage({
             alt={illustrationAlt}
             width={1200}
             height={900}
-            priority
             className="h-full w-full object-contain"
           />
         </div>

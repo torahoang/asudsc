@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useSelectedLayoutSegment } from 'next/navigation';
 import DesktopNavbar from './_parts/DesktopNavbar';
 import MobileNavbar from './_parts/MobileNavbar';
 import { navItems } from '@/content/site';
@@ -17,7 +17,11 @@ function isActiveHref(href: string, pathname: string) {
 }
 
 export default function Navbar() {
-  const pathname = usePathname();
+  // The first route segment ("events" for /events and /events/<slug>, null on the home page).
+  // It comes from the route tree in the HTML, not the address bar, so server and client agree even
+  // on the prerendered 404 shown for an unknown /events/<slug> (usePathname caused a hydration error there).
+  const segment = useSelectedLayoutSegment();
+  const pathname = segment ? `/${segment}` : '/';
   const items: ActiveNavItem[] = useMemo(
     () => navItems.map((item) => ({ ...item, active: isActiveHref(item.href, pathname) })),
     [pathname]

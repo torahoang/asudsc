@@ -7,10 +7,9 @@ import type { TeamMember } from '@/types/content';
 
 type TeamCardProps = {
   member: TeamMember;
-  priority?: boolean;
 };
 
-function TeamCardDesktop({ member, priority }: TeamCardProps) {
+function TeamCardDesktop({ member }: TeamCardProps) {
   return (
     <div className="flex w-[15.5rem] flex-col items-center text-center sm:w-[16.5rem]">
       <div className="relative h-44 w-44 overflow-hidden rounded-full ring-2 ring-neutral-300 sm:h-48 sm:w-48">
@@ -19,7 +18,7 @@ function TeamCardDesktop({ member, priority }: TeamCardProps) {
           alt={member.imageAlt}
           width={400}
           height={400}
-          priority={priority}
+          loading="eager"
           className="h-full w-full object-cover"
         />
       </div>
@@ -61,7 +60,7 @@ export default function MarqueeDesktop({
         {members.map((m, idx) => (
           <li key={`d-${idx}-${m.name}`} className="shrink-0">
             <MemberLink href={m.href}>
-              <TeamCardDesktop member={m} priority={idx < 4} />
+              <TeamCardDesktop member={m} />
             </MemberLink>
           </li>
         ))}

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import HeroHeader from '@/components/home/VideoBanner/HeroHeader';
 import GetInvolvedSection from '@/components/home/GetInvolved/GetInvolvedSection';
 import AboutClubSection from '@/components/home/About/AboutClubSection';
@@ -14,6 +15,11 @@ import { team } from '@/content/team';
 import { getEventsBySlugs, getFeaturedEvent, getPastEvents } from '@/lib/events';
 import { jsonLdScript, organizationJsonLd } from '@/lib/jsonld';
 import PageReadyProvider from '@/components/layout/PageReady/PageReadyProvider';
+
+// Title and description come from the layout defaults (content/site.ts).
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 // Re-render hourly so events move from upcoming to past without a redeploy.
 export const revalidate = 3600;

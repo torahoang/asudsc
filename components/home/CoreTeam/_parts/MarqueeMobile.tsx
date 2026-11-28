@@ -7,10 +7,9 @@ import type { TeamMember } from '@/types/content';
 
 type TeamCardProps = {
   member: TeamMember;
-  priority?: boolean;
 };
 
-function TeamCardMobile({ member, priority }: TeamCardProps) {
+function TeamCardMobile({ member }: TeamCardProps) {
   return (
     <div className="flex w-[9.5rem] flex-col items-center text-center">
       <div className="relative h-20 w-20 overflow-hidden rounded-full ring-2 ring-neutral-300">
@@ -19,7 +18,7 @@ function TeamCardMobile({ member, priority }: TeamCardProps) {
           alt={member.imageAlt}
           width={400}
           height={400}
-          priority={priority}
+          loading="eager"
           className="h-full w-full object-cover"
         />
       </div>
@@ -79,7 +78,7 @@ export default function MarqueeMobile({
             <div className="grid grid-cols-2 grid-rows-2 gap-6">
               {block.map((m, idx) => (
                 <MemberLink key={`m-${bIdx}-${idx}-${m.name}`} href={m.href}>
-                  <TeamCardMobile member={m} priority={bIdx === 0 && idx < 4} />
+                  <TeamCardMobile member={m} />
                 </MemberLink>
               ))}
             </div>

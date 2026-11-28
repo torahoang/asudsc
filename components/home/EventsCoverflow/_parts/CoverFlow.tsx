@@ -508,7 +508,6 @@ function CoverFlowItemCard({
             alt={item.title}
             fill
             sizes={`${width}px`}
-            priority={isActive}
             className="object-cover select-none pointer-events-none"
           />
           <div className="absolute inset-0 bg-linear-to-tr from-white/10 to-transparent opacity-0 dark:opacity-20 pointer-events-none z-10" />

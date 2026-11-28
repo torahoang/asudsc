@@ -1,4 +1,5 @@
 import React from 'react';
+import { preload } from 'react-dom';
 
 interface BackgroundVideoProps {
   posterUrl: string;
@@ -7,6 +8,10 @@ interface BackgroundVideoProps {
 }
 
 export default function BackgroundVideo({ posterUrl, videoUrls, children }: BackgroundVideoProps) {
+  // The poster is the home page's largest paint (LCP). Preloading it from <head> lets the browser
+  // fetch it right away instead of after the CSS and the video element are parsed.
+  preload(posterUrl, { as: 'image', fetchPriority: 'high' });
+
   return (
     <div className="relative w-full overflow-hidden">
       <video
@@ -14,8 +19,8 @@ export default function BackgroundVideo({ posterUrl, videoUrls, children }: Back
         loop
         muted
         playsInline
+        poster={posterUrl}
         className="absolute inset-0 w-full h-full object-cover z-0"
-        style={{ backgroundImage: `url("${posterUrl}")` }}
       >
         <source src={videoUrls.mp4} type="video/mp4" />
         <source src={videoUrls.webm} type="video/webm" />

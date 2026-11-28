@@ -22,7 +22,8 @@ export default function ClubAdvisorsSection({
           {heading}
         </h2>
 
-        <AdvisorsBlock advisors={advisors} className="mt-14" />
+        {/* Bottom of the home page: no preload, so it doesn't compete with the hero. */}
+        <AdvisorsBlock advisors={advisors} className="mt-14" priority={false} />
 
         {viewAll && (
           <div className="mt-14 flex justify-center">

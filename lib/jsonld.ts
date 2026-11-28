@@ -1,8 +1,10 @@
 import { site, socials } from '@/content/site';
-import { team } from '@/content/team';
 import type { ClubEvent } from '@/types/content';
 
-/** schema.org Organization for the home page (replaces Webflow's hand-written JSON-LD). */
+/**
+ * schema.org Organization for the home page (replaces Webflow's hand-written JSON-LD).
+ * No `member` list: Webflow's was years out of date, and /core-team is the place for the roster.
+ */
 export function organizationJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -14,7 +16,6 @@ export function organizationJsonLd() {
     description: site.description,
     sameAs: [site.discordUrl, site.sunDevilCentralUrl, ...Object.values(socials)],
     memberOf: { '@type': 'CollegeOrUniversity', name: 'Arizona State University' },
-    member: team.members.map((m) => ({ '@type': 'Person', name: m.name, jobTitle: m.role })),
   };
 }
 

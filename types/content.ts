@@ -18,7 +18,7 @@ export type ClubEvent = {
   githubUrl?: string; // github
   slidesUrl?: string; // slides
   assetsUrl?: string; // assets
-  attendance?: number; // attendance
+  attendance?: string; // attendance: head count as Webflow showed it, e.g. "100+" or "45"
   imageStyle?: 'tall' | 'wide'; // image-style
   featured?: FeaturedEventConfig; // present → home banner while the event is upcoming
 };
@@ -57,6 +57,29 @@ export type Alumnus = {
   href?: string;
   imageSrc?: string;
   roles: { title: string; years: string }[];
+};
+
+export type RecruitingRole = {
+  title: string;
+  /** One line after the title: "Responsible for …". */
+  summary: string;
+  bullets: string[];
+  /** Listed on /officer-recruiting-roles only when true (lets a role's text stay for the next cycle). */
+  open: boolean;
+};
+
+export type Recruiting = {
+  /** Master switch: Apply buttons and the home banner only show while this is true. */
+  isOpen: boolean;
+  /** ISO date-time. Shown as "Apply by …"; after it passes, recruiting counts as closed. */
+  deadline?: string;
+  applyUrl: string;
+  title: string;
+  intro: string;
+  /** Shown instead of the Apply button while closed. {instagram} and {discord} become links. */
+  closedMessage: string;
+  banner: { heading: string; blurb: string; cta: string };
+  roles: RecruitingRole[];
 };
 
 export type SocialLink = {

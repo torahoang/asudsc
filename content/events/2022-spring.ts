@@ -1,0 +1,67 @@
+import type { ClubEvent } from '@/types/content';
+
+// Spring 2022. Times are Arizona time (UTC-07:00, no daylight saving).
+// Imported from asudsc.com by scripts/scrape-webflow.mjs. Edit by hand from here on.
+
+export const spring2022: ClubEvent[] = [
+  {
+    slug: 'intro-to-git',
+    name: 'Intro to Git',
+    start: '2022-04-01T17:00:00-07:00',
+    location: 'BYENG209',
+    poster: '/images/events/intro-to-git/poster.png',
+    imageStyle: 'tall',
+  },
+  {
+    slug: 'intro-to-python-and-linux',
+    name: 'Intro to Linux and Python',
+    start: '2022-03-18T17:00:00-07:00',
+    location: 'Brickyard Engineering 209',
+    shortDescription: 'Introduction to Linux and Python',
+    poster: '/images/events/intro-to-python-and-linux/poster.png',
+    imageStyle: 'tall',
+  },
+  {
+    slug: 'intro-to-react',
+    name: 'Intro to React Web Development',
+    start: '2022-02-25T17:00:00-07:00',
+    location: 'Brickyard Engineering 209',
+    shortDescription: 'Web Development using React, a popular frontend UI library.',
+    poster: '/images/events/intro-to-react/poster.png',
+    instagramPostUrl: 'https://www.instagram.com/p/CagSywtrT1-/embed',
+    imageStyle: 'tall',
+  },
+  {
+    slug: 'intro-to-node-js',
+    name: 'Intro to Node.js',
+    start: '2022-02-18T17:00:00-07:00',
+    location: 'Brickyard Engineering 209',
+    shortDescription: 'Web API Development using Node.js and Express.js',
+    poster: '/images/events/intro-to-node-js/poster.png',
+    detailImage: '/images/events/intro-to-node-js/gallery/03.jpeg',
+    gallery: [
+      '/images/events/intro-to-node-js/gallery/01.jpeg',
+      '/images/events/intro-to-node-js/gallery/02.jpeg',
+      '/images/events/intro-to-node-js/gallery/03.jpeg',
+      '/images/events/intro-to-node-js/gallery/04.jpeg',
+      '/images/events/intro-to-node-js/gallery/05.jpeg',
+      '/images/events/intro-to-node-js/gallery/06.jpeg',
+      '/images/events/intro-to-node-js/gallery/07.jpeg',
+      '/images/events/intro-to-node-js/gallery/08.jpeg',
+      '/images/events/intro-to-node-js/gallery/09.jpeg',
+      '/images/events/intro-to-node-js/gallery/10.jpeg',
+      '/images/events/intro-to-node-js/gallery/11.jpeg',
+      '/images/events/intro-to-node-js/gallery/12.jpeg',
+      '/images/events/intro-to-node-js/gallery/13.jpeg',
+      '/images/events/intro-to-node-js/gallery/14.jpeg',
+      '/images/events/intro-to-node-js/gallery/15.jpeg',
+      '/images/events/intro-to-node-js/gallery/16.jpeg',
+      '/images/events/intro-to-node-js/gallery/17.jpeg',
+      '/images/events/intro-to-node-js/gallery/18.jpeg',
+      '/images/events/intro-to-node-js/gallery/19.jpeg',
+    ],
+    instagramPostUrl: 'https://www.instagram.com/p/CaLLoOGvEbs/embed',
+    attendance: '45',
+    imageStyle: 'tall',
+  },
+];

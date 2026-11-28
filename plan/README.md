@@ -1,0 +1,142 @@
+# Webflow → Next.js Migration Plan
+
+> **Goal:** Retire the Webflow site (`asudsc.com`, designer `asu-dsc.design.webflow.com`) and serve the
+> whole site from this Next.js repo, at the **same URLs**, with content you can edit in plain
+> TypeScript files instead of the Webflow CMS.
+>
+> **Rule #1:** The home page you built stays as it is. Home changes are limited to wiring
+> (anchors, links, data source) and the small refinements listed in [01-home.md](01-home.md).
+
+Snapshot taken **2026-11-27** from branch `hoang` @ `5dbc068`.
+
+---
+
+## How to use this folder
+
+Each file is one **workstream** you can hand to one person or one PR. Do them roughly in order:
+`00` first, because every page depends on the shared layout and the `content/` data layer.
+
+| # | File | What it covers | Depends on |
+|---|------|----------------|------------|
+| 00 | [00-foundation.md](00-foundation.md) | Folder layout, shared layout (navbar/footer), `content/` data layer, fonts, metadata, dependency cleanup | none |
+| 01 | [01-home.md](01-home.md) | Keep as is, plus fixes: anchors, links, data wiring, featured-event banner, "View all members" | 00 |
+| 02 | [02-events-list.md](02-events-list.md) | `/events`: desktop hover list, mobile card grid, upcoming vs. past | 00 |
+| 03 | [03-event-detail.md](03-event-detail.md) | `/events/[slug]` for 48 events: poster, info, gallery, YouTube, Instagram, links | 00, 02 |
+| 04 | [04-core-team.md](04-core-team.md) | `/core-team`: advisor + full team grid | 00 |
+| 05 | [05-alumni.md](05-alumni.md) | `/alumni`: alumni grid with role history | 00 |
+| 06 | [06-other-pages.md](06-other-pages.md) | `/officer-recruiting-roles`, recruiting banner, `not-found` page | 00 |
+| 07 | [07-launch.md](07-launch.md) | SEO, analytics, redirects, asset download, Vercel deploy, DNS cutover, Webflow shutdown | all |
+| 08 | [08-loading-overlay.md](08-loading-overlay.md) | Rebuild Webflow's page-load curtain + hero text reveal (exact timings) | 00 |
+| ref | [reference/webflow-inventory.md](reference/webflow-inventory.md) | Raw facts from both Webflow sites: routes, CMS schema, interactions, assets, data drift | none |
+
+Each workstream file has the same parts:
+**Reference** (where to look on the Webflow site) → **Current repo state** → **Target files** →
+**Tasks** (checkboxes) → **Done when**.
+
+---
+
+## Where things stand
+
+| Area | Webflow (live) | This repo | Status |
+|------|----------------|-----------|--------|
+| Page-load overlay | Logo + white curtain split, then hero text rises (Home only on live) | Missing | ❌ ([08](08-loading-overlay.md)) |
+| Navbar | Logo + Home / About / Core Team / Events / Alumni | Built, zoom-safe, mobile menu | ✅ needs link fixes |
+| Hero video banner | Background video + 2-line heading + tagline | Built | ✅ video hotlinked from Webflow CDN, must self-host |
+| Featured event banner (countdown + RSVP) | DevFest × sunhacks 2026 block | Missing | ❌ |
+| Get Involved | Discord / SunDevilCentral + socials | Built | ✅ email icon bug |
+| About the Club + 3 feature cards | Yes | Built | ✅ needs `id="about-section"` |
+| "Check out our events" | Static CTA → `/events` | Built as 3D coverflow (better) | ✅ CTA link 404s today |
+| Core team (home) | Auto slider 4/slide | Built as infinite marquee | ✅ swap to the live roster |
+| Club advisor | Professor Ben Zhou | Built, shows Prof. Adil Ahmad | ✅ swap to Prof. Ben Zhou |
+| "View all members" button | → `/core-team` | Missing | ❌ |
+| `/events` list | Desktop hover list + mobile cards, 48 CMS items | Hover list built at `/Events_page` with placeholder data | 🟡 |
+| `/events/[slug]` detail | CMS template | Missing | ❌ |
+| `/core-team` | Advisor + 11 member cards with LinkedIn | Missing | ❌ |
+| `/alumni` | 8 alumni with role history | Missing (nav links to it) | ❌ |
+| `/officer-recruiting-roles` | Static roles page + apply form redirect | Missing | ❌ |
+| 404 page | Custom | Next default | ❌ |
+| SEO / OG / JSON-LD / GA4 | Yes | `title: "Create Next App"` | ❌ |
+| Self-hosted assets | Webflow CDN | 38 of 48 posters + team photos in `public/` | 🟡 |
+
+---
+
+## Target architecture (summary)
+
+Full detail and reasoning live in [00-foundation.md](00-foundation.md).
+
+```
+app/                         ← routes only: thin pages that compose components
+  layout.tsx                 ← <html>, fonts, Navbar, Footer, site-wide metadata, GA
+  page.tsx                   ← Home (composition only, as today)
+  events/page.tsx            ← /events
+  events/[slug]/page.tsx     ← /events/:slug  (static params + metadata from content)
+  core-team/page.tsx
+  alumni/page.tsx
+  officer-recruiting-roles/page.tsx
+  not-found.tsx  sitemap.ts  robots.ts
+components/                  ← UI, grouped by feature (same "Section/_parts" style you already use)
+  layout/  ui/  home/  events/  team/  alumni/  recruiting/
+content/                     ← the ONLY folder a non-developer edits (events, team, alumni, links)
+lib/                         ← data helpers (getUpcomingEvents, getEventBySlug, date formatting)
+types/                       ← shared TypeScript types mirroring the old Webflow CMS fields
+public/images/…              ← every image/video self-hosted, nothing left on Webflow's CDN
+scripts/                     ← one-off migration scripts (scrape Webflow events + download assets)
+```
+
+**Three ideas behind this layout:**
+
+1. **Content separate from components.** Adding an event, a team member or an alumnus means
+   editing one file under `content/`, never JSX. Home, `/events`, `/events/[slug]` and
+   `/core-team` all read the same data, so nothing is duplicated (today event data lives in
+   two places).
+2. **Same URLs as Webflow.** `/events`, `/events/<slug>`, `/core-team`, `/alumni`,
+   `/officer-recruiting-roles` keep working for Instagram bios, QR codes and Google results.
+3. **Feature folders with `_parts`.** Keep the pattern you started (`Section.tsx` plus a `_parts/`
+   folder of small pieces). Anything used by two or more features moves up to `components/ui/`.
+
+---
+
+## Conventions (apply in every PR)
+
+- **Folders:** `kebab-case` under `app/` (these become URLs). `PascalCase` component folders and
+  files under `components/`. No spaces in names (today: `app/home_components/event poster/`).
+- **Server first:** pages and sections are Server Components. Add `'use client'` only on the
+  interactive leaf (navbar, coverflow, marquee, hover list, countdown, lightbox).
+- **Props with defaults from `content/`:** sections take data as props, and the page passes it in
+  from `content/`. Hard-coded arrays inside components go away.
+- **External links:** a plain `<a href target="_blank" rel="noopener noreferrer">` (or a shared
+  `ExternalLink`), not `next/link`.
+- **Images:** always `public/images/...` through the existing `ImageComponent`
+  ([imageHolder.tsx](../app/home_components/imageHolder.tsx)). No `cdn.prod.website-files.com`
+  URLs once migration is done.
+- **Dates:** ISO strings with an Arizona offset, `-07:00` (Arizona has no daylight saving time).
+  Format for display in one helper in `lib/`.
+- **Check before merging:** `npm run lint` and `npm run build` pass. Compare desktop at 1440px and
+  mobile at 375px against the live Webflow page.
+
+---
+
+## Phase checklist (high level)
+
+- [x] **Phase 0: Foundation** ([00](00-foundation.md)): restructure, shared layout, `content/` + `types/`, metadata, dependency cleanup
+- [ ] **Phase 1: Data migration** ([00 §4](00-foundation.md#4-data-layer-content) + [07 §1](07-launch.md#1-pull-everything-off-webflow)): scrape 48 events + download every Webflow asset
+- [ ] **Phase 2: Pages** ([01](01-home.md) to [06](06-other-pages.md), plus [08](08-loading-overlay.md)): can run in parallel, one PR per file
+- [ ] **Phase 3: Launch** ([07](07-launch.md)): SEO, redirects, analytics, Vercel, DNS, Webflow shutdown
+
+## Decisions
+
+All decisions are made (2026-11-27). Nothing is open.
+
+1. **Roster and advisor: the live site is the source of truth.** Use the 11-person 2026 team from
+   `/core-team` (Hoang = President, Calvin = VP, …) and advisor **Prof. Ben Zhou**. The older repo
+   roster (Abhirup, Zeel, Harish, Han, Ivan, Amelia, Nathan, Prof. Adil Ahmad) is retired: Abhirup and
+   Zeel are already on `/alumni`, and the rest move there once their titles and years are confirmed
+   ([05](05-alumni.md)). Full list in [04-core-team.md](04-core-team.md).
+2. **Event slugs ending in `-2` stay as they are.** The suffix means the club has run that event
+   before (e.g. `internship-panel-2`, `introduction-to-firebase-2`), so it carries meaning. No event redirects are needed. Convention from now on: when an event runs
+   again, reuse its slug with `-2`, `-3`, …
+3. **Loading animation is kept.** Rebuild it as a reusable overlay with the exact Webflow timings, see
+   [08-loading-overlay.md](08-loading-overlay.md).
+4. **Domain and hosting.** Deploy on **Vercel**. Hoang controls the `asudsc.com` DNS, which **stays
+   pointed at Webflow** until the transition is done and the Vercel deployment passes QA. Then Hoang
+   points the domain at Vercel ([07 §4](07-launch.md#4-deploy-and-cutover)).

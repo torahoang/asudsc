@@ -1,41 +1,17 @@
-import ImageHolder from '@/components/ui/ImageHolder';
+import ActionButton from '@/components/ui/ActionButton';
+import AdvisorsBlock from '@/components/team/AdvisorsBlock';
 import type { Advisor } from '@/types/content';
-
-function AdvisorCard({ advisor }: { advisor: Advisor }) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      {/* Image holder */}
-      <div className="relative">
-        <div className="h-35 w-35 overflow-hidden rounded-full border-2 border-neutral-500/70 sm:h-56 sm:w-56">
-          <ImageHolder
-            src={advisor.imageSrc}
-            alt={advisor.imageAlt}
-            width={250}
-            height={250}
-            priority
-            className="h-full w-full object-cover"
-          />
-        </div>
-      </div>
-
-      {/* Text */}
-      <h3 className="mt-8 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-xl">
-        {advisor.name}
-      </h3>
-      <p className="mt-2 text-base text-neutral-600 sm:text-lg">
-        {advisor.title}
-      </p>
-    </div>
-  );
-}
 
 export default function ClubAdvisorsSection({
   advisors,
   heading,
+  viewAll,
   className = '',
 }: {
   advisors: Advisor[];
   heading: string;
+  /** Optional button below the advisors, e.g. "View all members" → /core-team. */
+  viewAll?: { label: string; href: string };
   className?: string;
 }) {
   return (
@@ -46,11 +22,15 @@ export default function ClubAdvisorsSection({
           {heading}
         </h2>
 
-        <div className="mt-14 flex flex-col items-center justify-center gap-12">
-          {advisors.map((advisor) => (
-            <AdvisorCard key={advisor.name} advisor={advisor} />
-          ))}
-        </div>
+        <AdvisorsBlock advisors={advisors} className="mt-14" />
+
+        {viewAll && (
+          <div className="mt-14 flex justify-center">
+            <ActionButton href={viewAll.href} variant="secondary">
+              {viewAll.label}
+            </ActionButton>
+          </div>
+        )}
       </div>
     </section>
   );

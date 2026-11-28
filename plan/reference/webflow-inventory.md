@@ -95,7 +95,8 @@ Only `profile-image` + `name`. Its template page is not linked anywhere. Ignore 
 
 ## 4. All 48 events (slug · date · title · local poster)
 
-Local posters live in `public/images/Events/` today. "none" means download it from Webflow.
+"Local poster" is the file name the poster had in the old `public/images/Events/` folder. Phase 1 moved
+each one to `public/images/events/<slug>/poster.png` and downloaded the 10 marked "none".
 
 | Slug | Date | Title | Local poster |
 |---|---|---|---|
@@ -119,7 +120,7 @@ Local posters live in `public/images/Events/` today. "none" means download it fr
 | `vibe-coding-101-build-w-cursor` | 2025-10-09 | Vibe Coding 101: Build w/ Cursor | `vibe-coding-101-cursor.png` |
 | `google-asu` | 2025-10-02 | Google @ ASU | `google-at-asu.png` |
 | `info-session-fall-2025` | 2025-09-24 | Info Session Fall 2025 | `info-session-fall-2025.png` |
-| `info-session-fall-2026` | 2025-09-21 ⚠️ | Info Session Fall 2026 | none |
+| `info-session-fall-2026` | 2025-09-21 ⚠️ (real date 2026-09-21, fixed in content) | Info Session Fall 2026 | none |
 | `build-your-own-ai-agent-with-google-cloud-and-vertex-ai` | 2025-04-17 | Build Your Own AI Agent with Google Cloud and Vertex AI | `ai-agent-vertex-ai.png` |
 | `introduction-to-serverless-web-apllications` | 2025-03-27 | Introduction to Serverless Web Apllications ⚠️ typo | `serverless-web-applications.png` |
 | `speaker-event-with-intel-software-engineer` | 2025-02-27 | Speaker Event with Intel Software Engineer | `intel-speaker-event.png` |
@@ -202,7 +203,7 @@ All on `https://cdn.prod.website-files.com/61ef5947f465385ddf91bef0/…` unless 
 ### Live Webflow content bugs (fix them in `content/`, don't copy them)
 - Jaineel Shah and Gargi Dusane link to **Calvin's** LinkedIn.
 - Home slider says "Technical **Offcer**" (Aarshdeep) and "Logistic Lead", while `/core-team` says "Logistics Lead".
-- "Info Session Fall **2026**" is dated **Sep 21, 2025**.
+- "Info Session Fall **2026**" is dated **Sep 21, 2025**. *(Fixed: Hoang confirmed 2026-09-21 6:30 PM; it now lives in `content/events/2026-fall.ts`.)*
 - Event title typo "Serverless Web **Apllications**". Fix the display name and keep the slug.
 - Two countdown scripts on home with stale 2024/2025 targets. The text countdown shows "Time's up!".
 - JSON-LD `member` list is stale (Abhirup, Zeel, Harish…).

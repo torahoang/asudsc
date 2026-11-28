@@ -33,10 +33,12 @@ Event times are ISO strings with the Arizona offset (`-07:00`) and are formatted
 
 ## How to…
 
-**Add an event.** Put the poster in `public/images/`, then add one object to the semester file in
+**Add an event.** Put the poster in `public/images/events/<slug>/poster.png` (gallery photos in
+`…/<slug>/gallery/01.jpg`, `02.jpg`, …), then add one object to the semester file in
 `content/events/` (e.g. `2026-spring.ts`; for a new semester, create the file and import it in
 `content/events/index.ts`). Slugs are lowercase-kebab and become the URL `/events/<slug>`. If the
 club has run the event before, reuse the old slug with `-2`, `-3`, … Never rename a published slug.
+The home coverflow shows the events listed in `eventsCoverflow.slugs` in `content/home.ts`.
 
 **Feature an event on the home page.** Add a `featured: { … }` block to that event. It disappears
 automatically once the event has ended.

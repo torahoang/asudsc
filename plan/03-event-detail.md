@@ -51,13 +51,15 @@ components/events/detail/
 ```
 
 ## Tasks
-- [ ] Route plus static generation plus metadata, as above. Add JSON-LD `Event` schema (`name`, `startDate`, `endDate`, `location`, `image`, `organizer`) for Google rich results.
-- [ ] Build each detail component. **Every optional block hides itself when its field is empty**, matching Webflow's conditional visibility.
-- [ ] Layout: two columns on desktop (poster left, info + actions right), stacked on mobile. Gallery and media go full width below.
-- [ ] YouTube: drop Embedly and parse the video id from `recordingUrl` (`watch?v=`, `youtu.be/`, `/live/`).
-- [ ] Gallery images: download them into `public/images/events/<slug>/gallery/NN.jpg` (scrape script, [07 §1](07-launch.md#1-pull-everything-off-webflow)).
-- [ ] Previous / next event links at the bottom (nice to have).
-- [ ] Use the **exact Webflow slugs** (decided), including the odd ones: `-2` suffixes mark a repeat of an earlier event and stay, and so do triple hyphens like `web-development---frontend-basics`. They are listed in [reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster).
+- [x] Route plus static generation plus metadata, as above. Add JSON-LD `Event` schema (`name`, `startDate`, `endDate`, `location`, `image`, `organizer`) for Google rich results. *(Done: `eventJsonLd()` in `lib/jsonld.ts`. Title uses `title.absolute` so it is exactly `ASU DSC Event: {name}` like Webflow; the description falls back to date + location when `shortDescription` is empty. `revalidate = 3600` flips Upcoming/Past.)*
+- [x] Build each detail component. **Every optional block hides itself when its field is empty**, matching Webflow's conditional visibility. *(Gallery included: an empty gallery hides the whole block instead of showing "No photos found.". `detailImage` shows as a wide photo above the gallery unless it is already one of the gallery photos.)*
+- [x] Layout: two columns on desktop (poster left, info + actions right), stacked on mobile. Gallery and media go full width below.
+- [x] YouTube: drop Embedly and parse the video id from `recordingUrl` (`watch?v=`, `youtu.be/`, `/live/`). *(`lib/media.ts`; Instagram links with a profile prefix like `/asu.dsc/p/<id>/` are handled too.)*
+- [x] Gallery images: download them into `public/images/events/<slug>/gallery/NN.jpg` (scrape script, [07 §1](07-launch.md#1-pull-everything-off-webflow)).
+- [x] Previous / next event links at the bottom (nice to have). *(`EventNav`.)*
+- [x] Use the **exact Webflow slugs** (decided), including the odd ones: `-2` suffixes mark a repeat of an earlier event and stay, and so do triple hyphens like `web-development---frontend-basics`. They are listed in [reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster).
+
+*(Phase 2 check: build lists `/events/[slug]` with 48 paths. Compared the four examples with live at 1440 and 375. Live's gallery collapses to 0×0 and its Instagram block is only a link, so the new pages show more than live. An unknown slug returns 404.)*
 
 ## Done when
 - All 48 slugs build statically. `npm run build` output lists 48 `/events/[slug]` pages.

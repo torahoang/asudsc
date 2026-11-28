@@ -5,42 +5,86 @@
 Webflow's CDN (`cdn.prod.website-files.com`) stops serving our files once the site is
 deleted or unpublished. **Download everything before cutover.**
 
-### Recommended: a one-off scrape script, `scripts/scrape-webflow.mjs`
+### Done in Phase 1 (2026-11-27): `scripts/scrape-webflow.mjs`
 The site is on Webflow's **free plan** (`allowExport: false`, so no code export). The public pages
-contain every field we need, so scraping is the reliable path. Plain Node 20+ with `fetch` works; add
-`cheerio` as a devDependency, or use regexes.
+contain every field we need, so scraping is the reliable path. The script is plain Node (built-in
+`fetch` + regexes, no new dependency), at most 3 requests at a time, with a generic User-Agent.
 
-1. GET `https://www.asudsc.com/events` and collect each `.collection-list-wrapper a.event-card[href]` (48 slugs; names and dates are in the card).
-2. For each `/events/<slug>`:
+```bash
+node scripts/scrape-webflow.mjs                 # fetch, download missing files, write content/events/*.ts, print report
+node scripts/scrape-webflow.mjs --dry-run       # report only, write nothing
+node scripts/scrape-webflow.mjs --skip-content  # download files, leave content/events/ alone
+node scripts/scrape-webflow.mjs --cache-dir <d> # reuse saved HTML (and save new pages there)
+```
+
+It is re-runnable: any file that already exists locally is skipped. **After the migration
+`content/events/*.ts` is edited by hand**, so re-running with content writing on overwrites those
+edits (commit first, review the diff). Corrections to Webflow's data live in the script's `FIXES`
+table, and the home banner data in `FEATURED`, so a re-run reproduces them.
+
+What it reads (the selectors as they really are on the published site):
+1. `/events`: each `a.event-card[href]` → slug, plus its `img[src]` → **poster** (the CMS `image` field;
+   `og:image` on the detail page is the fallback). The desktop list's `[image-style]` attribute →
+   `imageStyle` (6 `tall`, 4 `wide`, 38 unset).
+2. Each `/events/<slug>`:
    - `h1.heading-16` → `name`
-   - `.text-block-11.header` → start date-time ("February 18, 2022 5:00 PM", treat as `-07:00`)
-   - next `.text-block-11` → `location`
-   - `.attendance` → number (skip if it has `w-dyn-bind-empty`)
-   - `img.image-4[src]` → poster
-   - `.collection-list-wrapper-5 img` → gallery
-   - "Video Recording" link `href` → `recordingUrl` (skip `#`)
-   - "Instagram Post" link `href` → `instagramPostUrl` (skip `#`)
-   - `<meta name="description">` → `shortDescription`
-3. Download the poster into `public/images/events/<slug>/poster.<ext>` and gallery images into `…/gallery/NN.<ext>`. Request the original file, not the `-p-500` / `-p-800` responsive variants.
-4. Write `content/events/<semester>.ts` files (Jan–May = spring, Aug–Dec = fall), sorted newest first.
-5. Print a report listing events missing a poster, location or date.
+   - `.text-block-11.header` → `start` ("April 1, 2022 5:00 PM", written as `-07:00`)
+   - the plain `.text-block-11` → `location`
+   - `.text-block-11.attendance` → `attendance` as written, e.g. `"100+"` (a **string**: Webflow's text is
+     "100+ students attended this session", and the `+` matters). Skipped when it has `w-dyn-bind-empty`.
+   - `img.image-4` is **not** the poster: it is the `description-page-image` field → `detailImage`.
+     9 events have one; 6 of those are byte-identical re-uploads of the poster (dropped) or of a gallery
+     photo (`detailImage` points at that gallery file). 3 are saved as `detail.png`.
+   - Gallery: `.collection-item-8` divs with a CSS **`background-image`** (not `img`). File names can
+     contain `)`, so the URL is read from inside the quotes.
+   - "Video Recording" / "Instagram Post" link `href` → `recordingUrl` / `instagramPostUrl` (skip `#`)
+   - `<meta name="description">` → `shortDescription` (most are empty)
+3. Files go to `public/images/events/<slug>/poster.<ext>`, `detail.<ext>`, `banner.<ext>` and
+   `…/gallery/NN.<ext>`. URLs ending in `-p-500` / `-p-800` / … are rewritten to the original file.
+4. `content/events/<year>-<spring|fall>.ts` (Jan–May = spring, Aug–Dec = fall), newest first, and
+   `content/events/index.ts`.
+5. Report: events missing a poster, location or date, attendance text without a number, and the corrections applied.
 
-**Alternative:** in the Webflow Designer, open CMS → Events and check whether *Export* (CSV) is
-offered on our plan. If it is, the CSV also includes fields the template hides (description, RSVP,
-GitHub, slides, assets, end date). It's worth checking even if you scrape, to recover those fields.
+**Result:** 48 events in 10 semester files (2022 spring → 2026 fall). No event is missing a poster,
+location or date. 22 events have a gallery (94 photos), 27 a recording, 14 an Instagram post,
+17 an attendance count, 13 a short description, 7 a detail image.
 
-**Reuse what's there:** 38 posters are already in `public/images/Events/` with readable names
-(e.g. `intro-to-git.png`). Map them to slugs ([reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster))
-and move them into the per-slug folders. Ten newer events (DevFest, Camera Code Action, GEAR, Intro
-to Figma 2026, Hacking the Supply Chain, AI Agents Workshop, Family Feud, Intro to Framer, the F1
-workshop, Info Session Fall 2026) have **no local poster yet**.
+**Corrections (in `FIXES`, each with a comment in the content file):** "Introduction to Serverless Web
+Applications" (slug keeps `apllications`); `pro-web-scraping-powered-by-go` location `WLSN 103`
+(Webflow: `WSLN 103`); `cracking-ml-interviews-2` location `TBA` (Webflow's field held the date);
+`intro-to-containers` attendance dropped (the field held a stale note about re-recording the
+workshop); `info-session-fall-2026` gets the real date **2026-09-21 6:30 PM** (Webflow said 2025-09-21;
+confirmed by Hoang 2026-11-27, so a re-run files it under `2026-fall.ts`). DevFest gets `end` 6:00 PM and
+`rsvpUrl` from the home banner.
 
-### Other assets to download
-See [reference §5](reference/webflow-inventory.md#5-assets-fonts-media): the hero video (mp4, webm, poster jpg), the favicons, the OG
-thumbnail, the featured-event banner image, the new team photos, the advisor photo, the 8 alumni
-photos, the `next.png` arrow and the Product Sans `.woff` files (if you self-host the font).
+**Not recovered:** fields the template never shows (`description`, `github`, `slides`, `assets`,
+`end` except DevFest, `rsvp-link` except DevFest). If they matter, check whether the Webflow Designer
+offers a CMS → Events → *Export* (CSV) on our plan.
 
-- [ ] Script written and run. Its output is committed. Grep the repo for `website-files.com` and get **0 hits**.
+**Posters reused:** the 38 posters in the old `public/images/Events/` were moved with `git mv` to
+`public/images/events/<slug>/poster.png` (mapping in [reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster)),
+and the old folder is gone. The 10 newer events' posters were downloaded.
+Note for Windows: `Events` and `events` are the same folder there, so after the moves the folder was
+renamed on disk (`Events` → temp name → `events`) to match git's lowercase paths.
+
+### Other assets
+From [reference §5](reference/webflow-inventory.md#5-assets-fonts-media), the script also downloads
+(`SITE_ASSETS`): the hero video → `public/video/hero-bg.{mp4,webm}` + `hero-bg-poster.jpg`
+(`content/site.ts` points at them), the 8 alumni photos → `public/images/alumni/<name>.<ext>`, and the
+DevFest banner → `public/images/events/devfest-phoenix-x-sunhacks/banner.png`. Phase 0 had already
+brought in the favicons (`app/icon.png`, `app/apple-icon.png`), the OG thumbnail, the logo (SVG), the
+arrow, the Product Sans woff2 files and the Jaineel, Gargi and Prof. Ben Zhou photos. The other Product
+Sans weights and the Geist `.otf` aren't used, so they were skipped.
+`next.config.ts` no longer allows `cdn.prod.website-files.com` as an image host.
+
+**Size:** about 88 MB was added to `public/` (galleries 59.3 MB, 10 downloaded posters 14.2 MB,
+hero video 9.4 MB, 3 detail images 3.3 MB, alumni 1.6 MB, banner 0.4 MB).
+**Decided (2026-11-27, Hoang): keep the originals, no resize.** `next/image` serves them resized and
+optimized, so page weight isn't affected. (A max-1600px `sharp` resize would have taken the event + alumni
+images from 93.7 MB to about 45 MB. Don't re-propose it.)
+
+- [x] Script written and run. Grep `app components content lib public` for `website-files.com`: **0 hits**
+  (`scripts/` and `plan/` still mention it on purpose). *Not committed yet.*
 
 ## 2. SEO and analytics parity
 

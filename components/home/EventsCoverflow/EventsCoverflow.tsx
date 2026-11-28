@@ -15,6 +15,7 @@ export default function EventsCoverflow({ heading, events }: EventsCoverflowProp
     id: event.slug,
     image: event.poster,
     title: formatEventDate(event.start),
+    href: `/events/${event.slug}`,
   }));
 
   return (

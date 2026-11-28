@@ -3,6 +3,7 @@ import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
 import { inter, productSans } from '@/lib/fonts';
 import { site } from '@/content/site';
+import { overlayBootScript } from '@/components/layout/PageLoadOverlay/bootScript';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -35,7 +36,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${productSans.variable} ${inter.variable}`}>
+    // suppressHydrationWarning: the boot script adds data-* attributes to <html> before React hydrates.
+    <html lang="en" className={`${productSans.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Runs before the first paint: decides whether the loading curtain shows (plan/08). */}
+        <script dangerouslySetInnerHTML={{ __html: overlayBootScript(site.loadingOverlay) }} />
+      </head>
       <body className="antialiased">
         <Navbar />
         <main className="min-h-screen pt-[79px]">{children}</main>

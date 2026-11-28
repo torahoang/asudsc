@@ -7,7 +7,7 @@
 > **Rule #1:** The home page you built stays as it is. Home changes are limited to wiring
 > (anchors, links, data source) and the small refinements listed in [01-home.md](01-home.md).
 
-Snapshot taken **2026-11-27** from branch `hoang` @ `5dbc068`.
+Snapshot taken **2026-11-27** from branch `hoang` @ `5dbc068`. Status table updated after Phase 2 (2026-11-27).
 
 ---
 
@@ -39,24 +39,24 @@ Each workstream file has the same parts:
 
 | Area | Webflow (live) | This repo | Status |
 |------|----------------|-----------|--------|
-| Page-load overlay | Logo + white curtain split, then hero text rises (Home only on live) | Missing | ❌ ([08](08-loading-overlay.md)) |
-| Navbar | Logo + Home / About / Core Team / Events / Alumni | Built, zoom-safe, mobile menu | ✅ needs link fixes |
-| Hero video banner | Background video + 2-line heading + tagline | Built | ✅ video hotlinked from Webflow CDN, must self-host |
-| Featured event banner (countdown + RSVP) | DevFest × sunhacks 2026 block | Missing | ❌ |
-| Get Involved | Discord / SunDevilCentral + socials | Built | ✅ email icon bug |
-| About the Club + 3 feature cards | Yes | Built | ✅ needs `id="about-section"` |
-| "Check out our events" | Static CTA → `/events` | Built as 3D coverflow (better) | ✅ CTA link 404s today |
-| Core team (home) | Auto slider 4/slide | Built as infinite marquee | ✅ swap to the live roster |
-| Club advisor | Professor Ben Zhou | Built, shows Prof. Adil Ahmad | ✅ swap to Prof. Ben Zhou |
-| "View all members" button | → `/core-team` | Missing | ❌ |
-| `/events` list | Desktop hover list + mobile cards, 48 CMS items | Hover list built at `/Events_page` with placeholder data | 🟡 |
-| `/events/[slug]` detail | CMS template | Missing | ❌ |
-| `/core-team` | Advisor + 11 member cards with LinkedIn | Missing | ❌ |
-| `/alumni` | 8 alumni with role history | Missing (nav links to it) | ❌ |
-| `/officer-recruiting-roles` | Static roles page + apply form redirect | Missing | ❌ |
-| 404 page | Custom | Next default | ❌ |
-| SEO / OG / JSON-LD / GA4 | Yes | `title: "Create Next App"` | ❌ |
-| Self-hosted assets | Webflow CDN | 38 of 48 posters + team photos in `public/` | 🟡 |
+| Page-load overlay | Logo + white curtain split, then hero text rises (Home only on live) | `PageLoadOverlay` + `RevealText`, exact timings, on Home, Events, Core Team, Alumni | ✅ ([08](08-loading-overlay.md)) |
+| Navbar | Logo + Home / About / Core Team / Events / Alumni | Built, zoom-safe, mobile menu, all links live | ✅ |
+| Hero video banner | Background video + 2-line heading + tagline | Built | ✅ video self-hosted in `public/video/` (Phase 1) |
+| Featured event banner (countdown + RSVP) | DevFest × sunhacks 2026 block | `FeaturedEvent` + `Countdown`, shows only while a featured event is upcoming | ✅ |
+| Get Involved | Discord / SunDevilCentral + socials | Built, email icon is a `mailto:` | ✅ |
+| About the Club + 3 feature cards | Yes | Built, `#about-section` anchor | ✅ |
+| "Check out our events" | Static CTA → `/events` | 3D coverflow of the newest 17 past events, centred card opens `/events/<slug>` | ✅ |
+| Core team (home) | Auto slider 4/slide | Infinite marquee, live 2026 roster, linked cards | ✅ |
+| Club advisor | Professor Ben Zhou | Prof. Ben Zhou (`PersonCard`) | ✅ |
+| "View all members" button | → `/core-team` | Built | ✅ |
+| `/events` list | Desktop hover list + mobile cards, 48 CMS items | Hover list (rows are links) + mobile cards + Upcoming section | ✅ |
+| `/events/[slug]` detail | CMS template | 48 static pages, gallery lightbox, YouTube/Instagram embeds, JSON-LD | ✅ |
+| `/core-team` | Advisor + 11 member cards with LinkedIn | Built (Jaineel and Gargi unlinked until their URLs arrive) | ✅ |
+| `/alumni` | 8 alumni with role history | Built, initials fallback for missing photos | ✅ |
+| `/officer-recruiting-roles` | Static roles page + apply form redirect | Built from `content/recruiting.ts` (closed for now), `/officer-hiring` redirect | ✅ |
+| 404 page | Custom | `app/not-found.tsx` | ✅ |
+| SEO / OG / JSON-LD / GA4 | Yes | Site + page metadata, Organization and Event JSON-LD. No sitemap, robots or GA4 yet | 🟡 Phase 3 ([07 §2](07-launch.md#2-seo-and-analytics-parity)) |
+| Self-hosted assets | Webflow CDN | All 48 posters, 94 gallery photos, hero video, team + alumni photos in `public/` (Phase 1) | ✅ (originals kept, no resize, [07 §1](07-launch.md#1-pull-everything-off-webflow)) |
 
 ---
 
@@ -119,8 +119,8 @@ scripts/                     ← one-off migration scripts (scrape Webflow event
 ## Phase checklist (high level)
 
 - [x] **Phase 0: Foundation** ([00](00-foundation.md)): restructure, shared layout, `content/` + `types/`, metadata, dependency cleanup
-- [ ] **Phase 1: Data migration** ([00 §4](00-foundation.md#4-data-layer-content) + [07 §1](07-launch.md#1-pull-everything-off-webflow)): scrape 48 events + download every Webflow asset
-- [ ] **Phase 2: Pages** ([01](01-home.md) to [06](06-other-pages.md), plus [08](08-loading-overlay.md)): can run in parallel, one PR per file
+- [x] **Phase 1: Data migration** ([00 §4](00-foundation.md#4-data-layer-content) + [07 §1](07-launch.md#1-pull-everything-off-webflow)): scrape 48 events + download every Webflow asset
+- [x] **Phase 2: Pages** ([01](01-home.md) to [06](06-other-pages.md), plus [08](08-loading-overlay.md)): can run in parallel, one PR per file. *(2026-11-27: every page and feature is built, lint + build pass, all routes checked at 1440 and 375. Hoang's answers are applied: coverflow unpinned, Info Session Fall 2026 re-dated. Three items stay open outside Phase 2: Jaineel/Gargi LinkedIn (04, waiting on Hoang), departed officers on /alumni (05, deferred) and the retired-photo cleanup that depends on it (01). See [HANDOFF.md](HANDOFF.md).)*
 - [ ] **Phase 3: Launch** ([07](07-launch.md)): SEO, redirects, analytics, Vercel, DNS, Webflow shutdown
 
 ## Decisions

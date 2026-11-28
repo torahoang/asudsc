@@ -1,7 +1,17 @@
 import type { Team } from '@/types/content';
 
+/** Copy for the /core-team page. */
+export const teamPage = {
+  title: 'Core Team',
+  description:
+    'Meet the core team and club advisor of Google Developer Group on Campus at Arizona State University.',
+  advisorHeading: { one: 'Club Advisor', many: 'Club Advisors' },
+  /** Followed by the team year: "Core Team of 2026". */
+  teamHeadingPrefix: 'Core Team of',
+};
+
 // The current core team and club advisors. Used by the home marquee and the
-// advisor section (and /core-team once it exists). Order here = display order.
+// advisor section, and by /core-team. Change it once here and both update. Order here = display order.
 //
 // New school year: move outgoing officers to content/alumni.ts with their role
 // history, update `year`, and add new photos to public/images/team/.

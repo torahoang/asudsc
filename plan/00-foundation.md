@@ -155,7 +155,7 @@ export type ClubEvent = {
   githubUrl?: string;         //                                          (github)
   slidesUrl?: string;         //                                          (slides)
   assetsUrl?: string;         //                                          (assets)
-  attendance?: number;        //                                          (attendance)
+  attendance?: string;        // as written, e.g. "100+"                  (attendance)
   imageStyle?: 'tall' | 'wide';
   featured?: FeaturedEventConfig; // present → home banner while upcoming
 };
@@ -182,7 +182,7 @@ export type SocialLink  = { label: string; href: string; iconSrc: string; iconAl
   - socials and URLs in [Involved.tsx](../app/home_components/Get_involved/Involved.tsx) → `content/site.ts`
   - About copy and cards in [AboutClubSection.tsx](../app/home_components/About_sec/AboutClubSection.tsx) → `content/site.ts` (or `content/home.ts`)
   - `EventItems` ([events.tsx](../app/home_components/Events_sec/events.tsx)) → derived from `content/events` (see [01-home.md](01-home.md))
-- [ ] Fill `content/events/*` from the scrape script ([07 §1](07-launch.md#1-pull-everything-off-webflow)). 48 events, list in [reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster). *(Phase 1. Phase 0 seeded only the 17 coverflow events into `2026-spring.ts`, `2025-fall.ts`, `2025-spring.ts`, with times and rooms read from their live pages.)*
+- [x] Fill `content/events/*` from the scrape script ([07 §1](07-launch.md#1-pull-everything-off-webflow)). 48 events, list in [reference §4](reference/webflow-inventory.md#4-all-48-events-slug--date--title--local-poster). *(Phase 1: all 48 events in 10 semester files, 2022 spring → 2026 fall. `attendance` became a string, e.g. `"100+"`.)*
 - [x] Write the `lib/events.ts` helpers. Use `now` as a parameter (testable). Pages call them with `new Date()` and `export const revalidate = 3600` so "upcoming" flips to "past" without a redeploy.
 
 ### How-to docs (put these in the repo README when done)

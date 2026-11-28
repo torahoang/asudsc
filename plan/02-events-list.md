@@ -47,17 +47,19 @@ components/events/
 ```
 
 ## Tasks
-- [ ] Move and rename the route to `app/events/page.tsx` (part of [00 §1](00-foundation.md#1-restructure-folders)).
-- [ ] Split `event.tsx` as shown above. Keep the existing motion behaviour (clamped rotation ±6°, 30px arc, locked Y, reduced-motion support) unchanged.
-- [ ] Feed real data: `EventHoverList events={getPastEvents(now)}`. Drop the `arrowSrc`/`arrowAlt` per-item fields (one arrow icon for all rows). Use the existing `/images/arrow_right.png`.
-- [ ] Make each `EventRow` a `next/link` to `/events/<slug>`. Keep keyboard focus styles. On focus, show the poster too (accessibility).
-- [ ] Build `EventCardGrid` for `< md`, matching the mobile Webflow look described above. Use `next/image` with `fill` + `object-cover` and `sizes="82vw"`.
-- [ ] Show `UpcomingEvents` only when there are future events. Otherwise show the "Stay tuned…" line with Instagram and Discord links from `content/site.ts`.
-- [ ] **Add to Calendar:** build a Google Calendar template URL from the event data (`https://calendar.google.com/calendar/render?action=TEMPLATE&text=…&dates=…&location=…`). This replaces Webflow's hand-pasted link.
-- [ ] **Navigate to Venue:** `https://www.google.com/maps/search/?api=1&query=<location> ASU Tempe`.
-- [ ] Optional: a semester or year filter (chips: "All · 2026 · 2025 …"). Webflow doesn't have this, but it's cheap with 48+ items.
-- [ ] Page metadata: `export const metadata = { title: 'Events', description: … }`.
-- [ ] `export const revalidate = 3600` so upcoming and past split correctly over time.
+- [x] Move and rename the route to `app/events/page.tsx` (part of [00 §1](00-foundation.md#1-restructure-folders)).
+- [x] Split `event.tsx` as shown above. Keep the existing motion behaviour (clamped rotation ±6°, 30px arc, locked Y, reduced-motion support) unchanged. *(Done: `EventHoverList` + `_parts/{EventRow,FloatingPoster,useFloatingPoster}`. The hook reads the active row from a ref, so the poster is placed on the first frame instead of after the next mouse move.)*
+- [x] Feed real data: `EventHoverList events={getPastEvents(now)}`. Drop the `arrowSrc`/`arrowAlt` per-item fields (one arrow icon for all rows). Use the existing `/images/arrow_right.png`.
+- [x] Make each `EventRow` a `next/link` to `/events/<slug>`. Keep keyboard focus styles. On focus, show the poster too (accessibility).
+- [x] Build `EventCardGrid` for `< md`, matching the mobile Webflow look described above. Use `next/image` with `fill` + `object-cover` and `sizes="82vw"`. *(Card is 307.7 × 225.1px at 375px, the same as live.)*
+- [x] Show `UpcomingEvents` only when there are future events. Otherwise show the "Stay tuned…" line with Instagram and Discord links from `content/site.ts`.
+- [x] **Add to Calendar:** build a Google Calendar template URL from the event data (`https://calendar.google.com/calendar/render?action=TEMPLATE&text=…&dates=…&location=…`). This replaces Webflow's hand-pasted link.
+- [x] **Navigate to Venue:** `https://www.google.com/maps/search/?api=1&query=<location> ASU Tempe`. *(Both in `lib/eventLinks.ts`; the buttons are `components/events/EventActions.tsx`, shared with the event page. Directions hide for "TBA"/"Online".)*
+- Skipped (optional): a semester or year filter (chips: "All · 2026 · 2025 …"). Webflow doesn't have this, but it's cheap with 48+ items. *(Not done: kept parity with the Webflow list.)*
+- [x] Page metadata: `export const metadata = { title: 'Events', description: … }`.
+- [x] `export const revalidate = 3600` so upcoming and past split correctly over time.
+
+*(Phase 2 notes: copy is in `content/events-page.ts`. "Our Events" is the page `h1` (`EventsHeader`, `RevealText` 500ms). "Past Events" only shows above the list when something is upcoming. Tested with DevFest moved to a future date: the Upcoming card, countdown, RSVP, Add to Calendar (`20261214T160000Z/20261215T010000Z`) and directions all worked, then reverted.)*
 
 ## Done when
 - `/events` lists all 48 events. Desktop hover shows the right poster. Mobile shows cards.

@@ -1,23 +1,18 @@
 import React from 'react';
+import RevealText from '@/components/ui/RevealText';
 
 interface HeroHeadingProps {
   children: React.ReactNode;
   className?: string;
+  /** Reveal delay after the loading curtain opens, in ms. */
+  delay?: number;
 }
 
-// The mask + transform markup is the hook for the slide-up reveal (plan/08-loading-overlay.md).
-export default function HeroHeading({ children, className = '' }: HeroHeadingProps) {
+/** One hero heading line. It rises out of its mask after the loading curtain (plan/08). */
+export default function HeroHeading({ children, className = '', delay = 0 }: HeroHeadingProps) {
   return (
-    <div className="mask overflow-hidden">
-      <h1
-        style={{
-          transform: 'translate3d(0px, 0%, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg)',
-          transformStyle: 'preserve-3d',
-        }}
-        className={`heading break-words w-full ${className}`}
-      >
-        {children}
-      </h1>
-    </div>
+    <RevealText as="h1" delay={delay} className={`heading break-words w-full ${className}`}>
+      {children}
+    </RevealText>
   );
 }

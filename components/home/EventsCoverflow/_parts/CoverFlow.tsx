@@ -13,16 +13,20 @@ import {
   useMotionValue,
   useTransform,
   useSpring,
+  useReducedMotion,
   type PanInfo,
   type MotionValue,
 } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 export interface CoverFlowItem {
   id: string | number
   image: string
   title: string
   subtitle?: string
+  /** Page to open when the centred card is clicked (or Enter is pressed). */
+  href?: string
 }
 
 export interface CoverFlowProps {
@@ -69,12 +73,20 @@ export function CoverFlow({
   const enableScrollRef = useRef(enableScroll)
   const scrollThresholdRef = useRef(scrollThreshold)
 
+  const router = useRouter()
+  // True from a drag start until just after the pointer is released, so the click that ends a
+  // drag doesn't open the centred card.
+  const justDraggedRef = useRef(false)
+
   const scrollX = useMotionValue(initialIndex)
-  const springX = useSpring(scrollX, {
+  const smoothX = useSpring(scrollX, {
     stiffness: 150,
     damping: 30,
     mass: 1,
   })
+  // Reduced motion: cards jump to their new place instead of springing there.
+  const reduceMotion = useReducedMotion()
+  const springX = reduceMotion ? scrollX : smoothX
   const ctaOffset = 80 // increase this to move further right
   const ctaX = centerGap + itemWidth / 2 + ctaOffset
   // Keep the MV as the source of truth for index changes (minimal rerenders).
@@ -182,6 +194,7 @@ export function CoverFlow({
   }, [jumpToIndex, scrollX])
 
   const onDragStart = useCallback(() => {
+    justDraggedRef.current = true
     isDraggingRef.current = true
     setIsDragging(true)
   }, [])
@@ -200,6 +213,9 @@ export function CoverFlow({
       // Turn off drag gating BEFORE snapping so the MV subscription can update activeIndex.
       isDraggingRef.current = false
       setIsDragging(false)
+      window.setTimeout(() => {
+        justDraggedRef.current = false
+      }, 0)
 
       const current = springX.get()
       const velocity = info.velocity.x
@@ -223,23 +239,31 @@ export function CoverFlow({
         e.preventDefault()
         jumpToIndex(activeIndex + 1)
       }
+      if (e.key === 'Enter') {
+        const href = items[activeIndex]?.href
+        if (href) {
+          e.preventDefault()
+          router.push(href)
+        }
+      }
     },
-    [activeIndex, jumpToIndex],
+    [activeIndex, items, jumpToIndex, router],
   )
 
   // ✅ stable handler: no inline closures in map
   const handleCardClick = useCallback(
     (index: number) => {
       const item = items[index]
-      if (!item) return
+      if (!item || justDraggedRef.current) return
 
       if (index === activeIndex) {
         onItemClick?.(item, index)
+        if (item.href) router.push(item.href)
       } else if (enableClickToSnap) {
         jumpToIndex(index)
       }
     },
-    [items, activeIndex, enableClickToSnap, jumpToIndex, onItemClick],
+    [items, activeIndex, enableClickToSnap, jumpToIndex, onItemClick, router],
   )
 
   return (
@@ -250,7 +274,11 @@ export function CoverFlow({
       } ${className ?? ''}`}
       style={{ perspective: 1000 }}
       role="region"
-      aria-label="Cover Flow"
+      aria-label={
+        items[activeIndex]?.href
+          ? 'Event posters. Use the arrow keys to browse and Enter to open the centred event.'
+          : 'Cover Flow'
+      }
       tabIndex={0}
       onKeyDown={onKeyDown}
       drag="x"

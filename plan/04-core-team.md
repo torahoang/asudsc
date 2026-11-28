@@ -46,11 +46,13 @@ content/team.ts                  ← single source for home marquee + this page
 ```
 
 ## Tasks
-- [ ] Extract `PersonCard` from `AdvisorCard`. Make home `ClubAdvisorsSection` use it (no visual change).
-- [ ] Build `TeamGrid` and the page. Order comes from the array order in `content/team.ts`.
-- [ ] Cards with `href` render as `<a target="_blank" rel="noopener noreferrer">` with a hover ring or lift and a small LinkedIn glyph. Cards without `href` render as a plain `div`.
-- [ ] Get the correct LinkedIn URLs for Jaineel and Gargi from them, not from Webflow.
-- [ ] Optional: group by role tier (Executive / Officers / Technical) with a `group` field on `TeamMember`.
+- [x] Extract `PersonCard` from `AdvisorCard`. Make home `ClubAdvisorsSection` use it (no visual change). *(Home renders `AdvisorsBlock` → `PersonCard size="lg"` with the same classes as before.)*
+- [x] Build `TeamGrid` and the page. Order comes from the array order in `content/team.ts`.
+- [x] Cards with `href` render as `<a target="_blank" rel="noopener noreferrer">` with a hover ring or lift and a small LinkedIn glyph. Cards without `href` render as a plain `div`.
+- [ ] **Waiting on Hoang** (2026-11-27: "No link for now"): get the correct LinkedIn URLs for Jaineel and Gargi from them, not from Webflow. Their cards stay plain, unlinked `div`s until Hoang sends the URLs; then add `href` in `content/team.ts`. Nothing else blocks it, and it is not part of Phase 2.
+- Skipped (optional): group by role tier (Executive / Officers / Technical) with a `group` field on `TeamMember`. *(Not done: with 11 people one grid in roster order reads fine.)*
+
+*(Phase 2 notes: nav "Core Team" now points at `/core-team`, `/members` → `/core-team` redirect added in `next.config.ts`, and the page mounts the `coreTeam` loading curtain. Grid is 2/3/4 columns with the last row centred.)*
 
 ## Done when
 - `/core-team` shows the advisor plus the full current roster with working links.

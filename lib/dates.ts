@@ -36,6 +36,35 @@ export function formatEventDate(iso: string): string {
   return `${p.month} ${ordinal(Number(p.day))}, ${p.year}`;
 }
 
+/** "2026-11-14T09:00:00-07:00" → "11/14/26" */
+export function formatShortDate(iso: string): string {
+  const p = parts(iso, { month: 'numeric', day: 'numeric', year: '2-digit' });
+  return `${p.month}/${p.day}/${p.year}`;
+}
+
+/** "2026-11-14T09:00:00-07:00" → "November 14, 2026" */
+export function formatDateLong(iso: string): string {
+  const p = parts(iso, { month: 'long', day: 'numeric', year: 'numeric' });
+  return `${p.month} ${p.day}, ${p.year}`;
+}
+
+/** "2026-11-14T09:00:00-07:00" → "Saturday, November 14, 2026" */
+export function formatDateWithWeekday(iso: string): string {
+  const p = parts(iso, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return `${p.weekday}, ${p.month} ${p.day}, ${p.year}`;
+}
+
+/** "2026-11-14T09:00:00-07:00" → "9:00 AM" */
+export function formatTime(iso: string): string {
+  const p = parts(iso, { hour: 'numeric', minute: '2-digit', hour12: true });
+  return `${p.hour}:${p.minute} ${p.dayPeriod}`;
+}
+
+/** Start and optional end → "9:00 AM - 6:00 PM", or "9:00 AM" without an end. */
+export function formatTimeRange(start: string, end?: string): string {
+  return end ? `${formatTime(start)} - ${formatTime(end)}` : formatTime(start);
+}
+
 /** "2026-02-26T18:30:00-07:00" → "February 26, 2026 6:30 PM" */
 export function formatLong(iso: string): string {
   const p = parts(iso, {

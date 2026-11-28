@@ -38,11 +38,13 @@ content/alumni.ts            ← Alumnus[] (type in 00-foundation.md §4)
 ```
 
 ## Tasks
-- [ ] Create `content/alumni.ts` from the table above. Download the 8 Webflow photos into `public/images/alumni/`.
-- [ ] Build `Avatar` with an initials fallback, so a missing photo later looks intentional, not broken.
-- [ ] Build `AlumniCard` (name links out, roles as a small vertical list, years in muted text) and `AlumniGrid`.
-- [ ] Sort: founders first, then by most recent end year (or keep the manual array order, which is simpler).
-- [ ] Also add officers who left the 2026 roster (Harish, Han, Ivan, Amelia, Nathan…) **after confirming** their titles and years with the team.
+- [x] Create `content/alumni.ts` from the table above. Download the 8 Webflow photos into `public/images/alumni/`. *(Photos came in with Phase 1. Cleaned two Webflow typos: Mudit "2023 -2024" → "2023 - 2024", Zeel "2026 - 2026" → "2026". Used the Webflow photos for Abhirup and Zeel; the older `team/Abhirup.png` and `team/Zeel.jpeg` are no longer used.)*
+- [x] Build `Avatar` with an initials fallback, so a missing photo later looks intentional, not broken. *(`PersonCard` uses it everywhere, so a missing photo works on /core-team too. Checked by removing one photo temporarily.)*
+- [x] Build `AlumniCard` (name links out, roles as a small vertical list, years in muted text) and `AlumniGrid`.
+- [x] Sort: founders first, then by most recent end year (or keep the manual array order, which is simpler). *(Kept the manual order, founders first as on Webflow.)*
+- [ ] **Deferred** (Hoang, 2026-11-27: "Skip for now"): also add officers who left the 2026 roster (Harish, Han, Ivan, Amelia, Nathan…) **after confirming** their titles and years with the team. Not added; their old photos stay in `public/images/team/` until this is decided. Not part of Phase 2.
+
+*(Phase 2 notes: `/alumni` mounts the `alumni` loading curtain; 2 columns on phones, 3 from `md`, last row centred; every card is one link, no `#` links.)*
 
 ## Done when
 - `/alumni` renders all alumni, each card is a single link that opens in a new tab, and there are no `#` links.

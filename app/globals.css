@@ -65,3 +65,45 @@ body {
 .mask {
   overflow: hidden;
 }
+
+/*
+ * Page-load curtain + text reveal (plan/08). The overlay is server-rendered so it covers the page
+ * from the first paint. <html> attributes come from the <head> boot script
+ * (components/layout/PageLoadOverlay/bootScript.ts) and from PageLoadOverlay once React runs.
+ */
+
+/* No JavaScript, or this load skips the curtain: never show it, show revealed text as is. */
+html:not([data-js]) .page-load-overlay,
+html[data-plo='skip'] .page-load-overlay {
+  display: none;
+}
+html:not([data-js]) .reveal-text {
+  transform: none !important;
+}
+
+/* JavaScript runs but the app hasn't hydrated after 4s (bundle failed): stop covering the page. */
+html:not([data-plo-live]) .page-load-overlay {
+  animation: plo-fallback-hide 0s linear 4s forwards;
+}
+html:not([data-plo-live]) .reveal-text {
+  animation: plo-fallback-reveal 0s linear 4s forwards;
+}
+@keyframes plo-fallback-hide {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes plo-fallback-reveal {
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-load-overlay {
+    display: none;
+  }
+  .reveal-text {
+    transform: none !important;
+  }
+}

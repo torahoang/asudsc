@@ -48,10 +48,18 @@ export const about = {
 
 export const eventsCoverflow = {
   heading: 'Check out our events!',
-  /** How many past events the home coverflow shows, newest first. */
+  /**
+   * Optional override: event slugs to show instead, in display order (e.g. to feature a few).
+   * Empty (the default, decided by Hoang 2026-11-27) → the newest `count` past events, so new
+   * events appear on home automatically once they're over.
+   */
+  slugs: [] as string[],
+  /** How many past events the coverflow shows, newest first, when `slugs` is empty. */
   count: 17,
 };
 
 export const clubAdvisors = {
   heading: 'Club Advisors',
+  /** Button under the advisors (live Webflow: "View all members"). */
+  viewAll: { label: 'View all members', href: '/core-team' },
 };

@@ -23,28 +23,32 @@ export const site = {
   contactEmail,
   discordUrl: 'https://discord.com/invite/E8rZATvPD8',
   sunDevilCentralUrl: 'https://sundevilcentral.eoss.asu.edu/GDSC/club_signup',
-  /**
-   * Hero background video. Still hotlinked from Webflow's CDN: download these
-   * into public/video/ and update the paths before Webflow is shut down.
-   */
+  /** Hero background video, self-hosted (copied from Webflow's CDN by scripts/scrape-webflow.mjs). */
   heroVideo: {
-    mp4: 'https://cdn.prod.website-files.com/61ef5947f465385ddf91bef0/61f0b1cb94ace368d470b71d_GDSC_hero_bg-transcode.mp4',
-    webm: 'https://cdn.prod.website-files.com/61ef5947f465385ddf91bef0/61f0b1cb94ace368d470b71d_GDSC_hero_bg-transcode.webm',
-    poster:
-      'https://cdn.prod.website-files.com/61ef5947f465385ddf91bef0/61f0b1cb94ace368d470b71d_GDSC_hero_bg-poster-00001.jpg',
+    mp4: '/video/hero-bg.mp4',
+    webm: '/video/hero-bg.webm',
+    poster: '/video/hero-bg-poster.jpg',
+  },
+  /**
+   * Full-screen loading curtain (components/layout/PageLoadOverlay), rebuilt from Webflow.
+   * enabled: false turns it off on every page.
+   * oncePerSession: true plays it on the first page load of a browser-tab session and on reloads,
+   * and skips it on client-side navigation. false plays it on every page view, like Webflow did.
+   */
+  loadingOverlay: {
+    enabled: true,
+    oncePerSession: true,
   },
 } as const;
 
 /**
  * Navbar items, in order. The item whose route matches the current page is
  * shown in bold. Links with a "#" are anchors on the home page.
- * TODO(04, 05): point "Core Team" at /core-team once that page exists.
- * /alumni 404s until workstream 05 builds it.
  */
 export const navItems: NavItem[] = [
   { href: '/', label: 'Home' },
   { href: '/#about-section', label: 'About' },
-  { href: '/#core-team', label: 'Core Team' },
+  { href: '/core-team', label: 'Core Team' },
   { href: '/events', label: 'Events' },
   { href: '/alumni', label: 'Alumni' },
 ];
